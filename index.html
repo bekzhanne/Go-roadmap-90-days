@@ -1,0 +1,1992 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Go Backend Roadmap — 90 дней</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;600;700&family=Unbounded:wght@400;700;900&display=swap');
+
+  :root {
+    --bg: #0a0c0f;
+    --surface: #111318;
+    --surface2: #181c23;
+    --border: #1e242f;
+    --accent: #00d4aa;
+    --accent2: #0096ff;
+    --accent3: #ff6b35;
+    --text: #e2e8f0;
+    --muted: #4a5568;
+    --muted2: #6b7280;
+    --phase1: #00d4aa;
+    --phase2: #0096ff;
+    --phase3: #a78bfa;
+    --phase4: #ff6b35;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'JetBrains Mono', monospace;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Grid background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: 
+      linear-gradient(rgba(0,212,170,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,212,170,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 0 20px 80px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Header */
+  header {
+    padding: 48px 0 32px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 40px;
+  }
+
+  .tag {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 3px;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .tag::before {
+    content: '';
+    width: 20px;
+    height: 1px;
+    background: var(--accent);
+  }
+
+  h1 {
+    font-family: 'Unbounded', sans-serif;
+    font-size: clamp(28px, 5vw, 44px);
+    font-weight: 900;
+    line-height: 1.1;
+    letter-spacing: -1px;
+    margin-bottom: 16px;
+  }
+
+  h1 span { color: var(--accent); }
+
+  .subtitle {
+    font-size: 12px;
+    color: var(--muted2);
+    line-height: 1.8;
+  }
+
+  /* Stats bar */
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 40px;
+  }
+
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px;
+    text-align: center;
+  }
+
+  .stat-num {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--accent);
+    display: block;
+    margin-bottom: 4px;
+  }
+
+  .stat-label {
+    font-size: 9px;
+    color: var(--muted2);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  /* Progress tracker */
+  .progress-section {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 32px;
+  }
+
+  .progress-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+  }
+
+  .progress-title {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+
+  .progress-pct {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .progress-bar-outer {
+    background: var(--border);
+    border-radius: 4px;
+    height: 6px;
+    overflow: hidden;
+    margin-bottom: 16px;
+  }
+
+  .progress-bar-inner {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    border-radius: 4px;
+    transition: width 0.5s ease;
+  }
+
+  .progress-phases {
+    display: flex;
+    gap: 8px;
+  }
+
+  .phase-pill {
+    flex: 1;
+    height: 4px;
+    border-radius: 2px;
+    opacity: 0.3;
+    transition: opacity 0.3s;
+  }
+  .phase-pill.active { opacity: 1; }
+  .phase-pill[data-p="1"] { background: var(--phase1); }
+  .phase-pill[data-p="2"] { background: var(--phase2); }
+  .phase-pill[data-p="3"] { background: var(--phase3); }
+  .phase-pill[data-p="4"] { background: var(--phase4); }
+
+  /* Phase sections */
+  .phase {
+    margin-bottom: 32px;
+  }
+
+  .phase-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 20px 24px;
+    border-radius: 12px 12px 0 0;
+    border: 1px solid var(--border);
+    border-bottom: none;
+    cursor: pointer;
+    user-select: none;
+    transition: background 0.2s;
+  }
+
+  .phase-header:hover { background: var(--surface2); }
+
+  .phase-num {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 28px;
+    font-weight: 900;
+    opacity: 0.15;
+    line-height: 1;
+  }
+
+  .phase-meta { flex: 1; }
+
+  .phase-name {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+
+  .phase-range {
+    font-size: 10px;
+    color: var(--muted2);
+    letter-spacing: 1px;
+  }
+
+  .phase-badge {
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border-radius: 20px;
+    border: 1px solid currentColor;
+  }
+
+  .phase-chevron {
+    font-size: 12px;
+    color: var(--muted2);
+    transition: transform 0.3s;
+  }
+
+  .phase.open .phase-chevron { transform: rotate(180deg); }
+
+  .phase-body {
+    border: 1px solid var(--border);
+    border-top: none;
+    border-radius: 0 0 12px 12px;
+    overflow: hidden;
+    display: none;
+  }
+
+  .phase.open .phase-body { display: block; }
+
+  /* Week sections */
+  .week {
+    border-bottom: 1px solid var(--border);
+  }
+
+  .week:last-child { border-bottom: none; }
+
+  .week-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px 24px;
+    background: var(--surface);
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .week-header:hover { background: var(--surface2); }
+
+  .week-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .week-title {
+    font-size: 12px;
+    font-weight: 600;
+    flex: 1;
+  }
+
+  .week-days-label {
+    font-size: 9px;
+    color: var(--muted2);
+    letter-spacing: 1px;
+  }
+
+  .week-done {
+    font-size: 9px;
+    color: var(--accent);
+    letter-spacing: 1px;
+  }
+
+  .week-body {
+    display: none;
+    background: var(--bg);
+  }
+
+  .week.open .week-body { display: block; }
+
+  /* Day rows */
+  .day {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    padding: 14px 24px;
+    border-bottom: 1px solid rgba(30,36,47,0.5);
+    transition: background 0.15s;
+  }
+
+  .day:last-child { border-bottom: none; }
+
+  .day:hover { background: var(--surface); }
+
+  .day-check {
+    width: 18px;
+    height: 18px;
+    border-radius: 4px;
+    border: 1px solid var(--muted);
+    cursor: pointer;
+    flex-shrink: 0;
+    margin-top: 2px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+    font-size: 10px;
+  }
+
+  .day-check.checked {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--bg);
+  }
+
+  .day-info { flex: 1; }
+
+  .day-label {
+    font-size: 9px;
+    color: var(--muted2);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+
+  .day-title {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 6px;
+    line-height: 1.4;
+  }
+
+  .day-tasks {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .day-tasks li {
+    font-size: 11px;
+    color: var(--muted2);
+    padding-left: 12px;
+    position: relative;
+    line-height: 1.5;
+  }
+
+  .day-tasks li::before {
+    content: '→';
+    position: absolute;
+    left: 0;
+    color: var(--muted);
+    font-size: 9px;
+  }
+
+  .day-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-top: 8px;
+  }
+
+  .dtag {
+    font-size: 8px;
+    letter-spacing: 0.5px;
+    padding: 2px 6px;
+    border-radius: 3px;
+    font-weight: 600;
+    text-transform: uppercase;
+    background: rgba(0,212,170,0.08);
+    color: var(--accent);
+    border: 1px solid rgba(0,212,170,0.15);
+  }
+
+  .dtag.blue { background: rgba(0,150,255,0.08); color: var(--accent2); border-color: rgba(0,150,255,0.15); }
+  .dtag.purple { background: rgba(167,139,250,0.08); color: #a78bfa; border-color: rgba(167,139,250,0.15); }
+  .dtag.orange { background: rgba(255,107,53,0.08); color: var(--accent3); border-color: rgba(255,107,53,0.15); }
+  .dtag.gray { background: rgba(107,114,128,0.08); color: var(--muted2); border-color: rgba(107,114,128,0.15); }
+
+  .day.checked-day { opacity: 0.5; }
+  .day.checked-day .day-title { text-decoration: line-through; color: var(--muted2); }
+
+  /* Resources box */
+  .resources {
+    margin: 0 24px 20px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px;
+  }
+
+  .resources-title {
+    font-size: 9px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 10px;
+    font-weight: 600;
+  }
+
+  .res-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .res-list li {
+    font-size: 11px;
+    color: var(--muted2);
+    padding-left: 16px;
+    position: relative;
+  }
+
+  .res-list li::before {
+    content: '📚';
+    position: absolute;
+    left: 0;
+    font-size: 10px;
+  }
+
+  /* Phase color overrides */
+  .phase[data-phase="1"] .phase-num,
+  .phase[data-phase="1"] .phase-name { color: var(--phase1); }
+  .phase[data-phase="1"] .phase-badge { color: var(--phase1); border-color: var(--phase1); }
+  .phase[data-phase="1"] .week-dot { background: var(--phase1); }
+
+  .phase[data-phase="2"] .phase-num,
+  .phase[data-phase="2"] .phase-name { color: var(--phase2); }
+  .phase[data-phase="2"] .phase-badge { color: var(--phase2); border-color: var(--phase2); }
+  .phase[data-phase="2"] .week-dot { background: var(--phase2); }
+
+  .phase[data-phase="3"] .phase-num,
+  .phase[data-phase="3"] .phase-name { color: var(--phase3); }
+  .phase[data-phase="3"] .phase-badge { color: var(--phase3); border-color: var(--phase3); }
+  .phase[data-phase="3"] .week-dot { background: var(--phase3); }
+
+  .phase[data-phase="4"] .phase-num,
+  .phase[data-phase="4"] .phase-name { color: var(--phase4); }
+  .phase[data-phase="4"] .phase-badge { color: var(--phase4); border-color: var(--phase4); }
+  .phase[data-phase="4"] .week-dot { background: var(--phase4); }
+
+  /* Milestone banners */
+  .milestone {
+    margin: 0 24px 20px;
+    border-radius: 8px;
+    padding: 14px 18px;
+    border-left: 3px solid;
+    font-size: 11px;
+    line-height: 1.6;
+  }
+
+  .milestone.green { background: rgba(0,212,170,0.05); border-color: var(--phase1); color: var(--phase1); }
+  .milestone.blue { background: rgba(0,150,255,0.05); border-color: var(--phase2); color: var(--phase2); }
+  .milestone.purple { background: rgba(167,139,250,0.05); border-color: var(--phase3); color: #a78bfa; }
+  .milestone.orange { background: rgba(255,107,53,0.05); border-color: var(--phase4); color: var(--phase4); }
+
+  .milestone strong { font-weight: 700; display: block; margin-bottom: 4px; letter-spacing: 0.5px; }
+
+  /* Reset button */
+  .reset-btn {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--muted2);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 1px;
+    padding: 10px 16px;
+    border-radius: 6px;
+    cursor: pointer;
+    z-index: 100;
+    transition: all 0.2s;
+  }
+
+  .reset-btn:hover { color: var(--accent3); border-color: var(--accent3); }
+
+  @media (max-width: 640px) {
+    /* Layout */
+    .container { padding: 0 12px 100px; }
+    header { padding: 28px 0 20px; margin-bottom: 20px; }
+
+    /* Typography */
+    h1 { font-size: 22px; letter-spacing: -0.5px; }
+    .subtitle { font-size: 11px; }
+    .tag { font-size: 9px; }
+
+    /* Stats */
+    .stats { grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 20px; }
+    .stat-card { padding: 12px 10px; }
+    .stat-num { font-size: 20px; }
+    .stat-label { font-size: 8px; }
+
+    /* Progress */
+    .progress-section { padding: 16px; margin-bottom: 20px; }
+    .progress-pct { font-size: 16px; }
+
+    /* Phase */
+    .phase { margin-bottom: 16px; }
+    .phase-header { padding: 14px 12px; gap: 10px; }
+    .phase-num { font-size: 20px; }
+    .phase-name { font-size: 12px; }
+    .phase-range { font-size: 9px; }
+    .phase-badge { font-size: 8px; padding: 3px 8px; }
+    .phase-chevron { font-size: 10px; }
+
+    /* Week */
+    .week-header { padding: 12px; gap: 8px; }
+    .week-title { font-size: 11px; line-height: 1.4; }
+    .week-days-label { font-size: 8px; white-space: nowrap; }
+    .week-dot { width: 6px; height: 6px; }
+
+    /* Days */
+    .day { padding: 12px; gap: 10px; }
+    .day-check {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      font-size: 12px;
+      flex-shrink: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .day-label { font-size: 8px; }
+    .day-title { font-size: 12px; margin-bottom: 8px; }
+    .day-tasks li { font-size: 11px; line-height: 1.6; padding-left: 14px; }
+    .day-tags { gap: 4px; margin-top: 10px; }
+    .dtag { font-size: 8px; padding: 2px 6px; }
+
+    /* Resources */
+    .resources { margin: 0 12px 16px; padding: 12px; }
+    .res-list li { font-size: 11px; }
+
+    /* Milestone */
+    .milestone { margin: 0 12px 16px; padding: 12px 14px; font-size: 11px; }
+
+    /* Reset button */
+    .reset-btn {
+      bottom: 16px;
+      right: 12px;
+      font-size: 9px;
+      padding: 10px 14px;
+      border-radius: 8px;
+    }
+  }
+
+  /* Touch: bigger tap targets */
+  @media (hover: none) {
+    .day-check { min-width: 24px; min-height: 24px; }
+    .phase-header, .week-header { -webkit-tap-highlight-color: transparent; }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <div class="tag">Go Backend Roadmap</div>
+    <h1>90 дней до<br><span>Junior Go Dev</span></h1>
+    <p class="subtitle">2–3 часа в день · С нуля (синтаксис есть) до реальных проектов<br>Кажый день — конкретная задача, не "изучи тему"</p>
+  </header>
+
+  <div class="stats">
+    <div class="stat-card"><span class="stat-num">90</span><span class="stat-label">дней</span></div>
+    <div class="stat-card"><span class="stat-num">225+</span><span class="stat-label">часов</span></div>
+    <div class="stat-card"><span class="stat-num">3</span><span class="stat-label">проекта</span></div>
+    <div class="stat-card"><span class="stat-num">4</span><span class="stat-label">фазы</span></div>
+  </div>
+
+  <div class="progress-section">
+    <div class="progress-header">
+      <span class="progress-title">// прогресс</span>
+      <span class="progress-pct" id="pct">0%</span>
+    </div>
+    <div class="progress-bar-outer">
+      <div class="progress-bar-inner" id="pbar" style="width:0%"></div>
+    </div>
+    <div class="progress-phases">
+      <div class="phase-pill" data-p="1" id="pp1"></div>
+      <div class="phase-pill" data-p="2" id="pp2"></div>
+      <div class="phase-pill" data-p="3" id="pp3"></div>
+      <div class="phase-pill" data-p="4" id="pp4"></div>
+    </div>
+  </div>
+
+  <!-- PHASE 1 -->
+  <div class="phase" data-phase="1">
+    <div class="phase-header" onclick="togglePhase(this)">
+      <div class="phase-num">01</div>
+      <div class="phase-meta">
+        <div class="phase-name">Фундамент Go</div>
+        <div class="phase-range">Дни 1–21 · 3 недели</div>
+      </div>
+      <div class="phase-badge">Foundation</div>
+      <div class="phase-chevron">▼</div>
+    </div>
+    <div class="phase-body">
+
+      <div class="resources">
+        <div class="resources-title">// ресурсы фазы</div>
+        <ul class="res-list">
+          <li>"The Go Programming Language" — Donovan & Kernighan (главы 1–8)</li>
+          <li>go.dev/tour — официальный тур (первые дни)</li>
+          <li>gobyexample.com — примеры на каждый паттерн</li>
+          <li>Effective Go — go.dev/doc/effective_go</li>
+        </ul>
+      </div>
+
+      <!-- WEEK 1 -->
+      <div class="week">
+        <div class="week-header" onclick="toggleWeek(this)">
+          <div class="week-dot"></div>
+          <div class="week-title">Неделя 1 — Go без магии: типы, функции, структуры</div>
+          <div class="week-days-label">Дни 1–7</div>
+        </div>
+        <div class="week-body">
+          <div class="day" data-id="d1">
+            <div class="day-check" onclick="toggleDay(this)"></div>
+            <div class="day-info">
+              <div class="day-label">День 1</div>
+              <div class="day-title">Workspace setup + базовый синтаксис осознанно</div>
+              <ul class="day-tasks">
+                <li>Установи Go 1.22+, настрой VSCode + gopls + golangci-lint</li>
+                <li>go mod init, структура проекта (cmd/, internal/, pkg/)</li>
+                <li>Напиши 5 функций вручную без AI: fibonacci, isPrime, reverseString, countWords, maxInSlice</li>
+                <li>Объясни себе вслух что делает каждая строка</li>
+              </ul>
+              <div class="day-tags"><span class="dtag">setup</span><span class="dtag">syntax</span></div>
+            </div>
+          </div>
+          <div class="day" data-id="d2">
+            <div class="day-check" onclick="toggleDay(this)"></div>
+            <div class="day-info">
+              <div class="day-label">День 2</div>
+              <div class="day-title">Типы данных и указатели — почему Go не Python</div>
+              <ul class="day-tasks">
+                <li>Value types vs reference types: int, string, struct vs slice, map, pointer</li>
+                <li>Что такое nil и когда он случается</li>
+                <li>Напиши программу: стек на основе структуры (без generics)</li>
+                <li>Запусти через go run и разбери вывод компилятора</li>
+              </ul>
+              <div class="day-tags"><span class="dtag">types</span><span class="dtag">pointers</span></div>
+            </div>
+          </div>
+          <div class="day" data-id="d3">
+            <div class="day-check" onclick="toggleDay(this)"></div>
+            <div class="day-info">
+              <div class="day-label">День 3</div>
+              <div class="day-title">Структуры и методы — ООП по-гошному</div>
+              <ul class="day-tasks">
+                <li>Structs, embedded structs, promoted methods</li>
+                <li>Value receiver vs pointer receiver — когда что использовать</li>
+                <li>Реализуй: структура User с методами Validate(), String(), Age()</li>
+                <li>Прочитай главу 6 "The Go Programming Language"</li>
+              </ul>
+              <div class="day-tags"><span class="dtag">structs</span><span class="dtag">methods</span></div>
+            </div>
+          </div>
+          <div class="day" data-id="d4">
+            <div class="day-check" onclick="toggleDay(this)"></div>
+            <div class="day-info">
+              <div class="day-label">День 4</div>
+              <div class="day-title">Интерфейсы — главная фича Go</div>
+              <ul class="day-tasks">
+                <li>Что такое interface{} и почему Go duck typing</li>
+                <li>io.Reader, io.Writer — изучи как стандартная библиотека их использует</li>
+                <li>Реализуй: интерфейс Shape с Area() и Perimeter(), 3 реализации</li>
+                <li>Почитай Effective Go секцию об интерфейсах</li>
+              </ul>
+              <div class="day-tags"><span class="dtag">interfaces</span><span class="dtag">duck typing</span></div>
+            </div>
+          </div>
+          <div class="day" data-id="d5">
+            <div class="day-check" onclick="toggleDay(this)"></div>
+            <div class="day-info">
+              <div class="day-label">День 5</div>
+              <div class="day-title">Error handling — идиоматический Go</div>
+              <ul class="day-tasks">
+                <li>Почему нет exceptions — философия явных ошибок</li>
+                <li>errors.New, fmt.Errorf с %w, errors.Is, errors.As</li>
+                <li>Custom error types с дополнительным контекстом</li>
+                <li>Рефактори вчерашний код: добавь proper error handling везде</li>
+              </ul>
+              <div class="day-tags"><span class="dtag">errors</span><span class="dtag">idioms</span></div>
+            </div>
+          </div>
+          <div class="day" data-id="d6">
+            <div class="day-check" onclick="toggleDay(this)"></div>
+            <div class="day-info">
+              <div class="day-label">День 6</div>
+              <div class="day-title">Slices и Maps — под капотом</div>
+              <ul class="day-tasks">
+                <li>Как slice работает: len, cap, underlying array, append</li>
+                <li>Map: хэш-таблица, zero value, проверка наличия ключа</li>
+                <li>Напиши: подсчёт частоты слов в тексте через map</li>
+                <li>Напиши: удаление дубликатов из слайса</li>
+              </ul>
+              <div class="day-tags"><span class="dtag">slices</span><span class="dtag">maps</span><span class="dtag blue">internals</span></div>
+            </div>
+          </div>
+          <div class="day" data-id="d7">
+            <div class="day-check" onclick="toggleDay(this)"></div>
+            <div class="day-info">
+              <div class="day-label">День 7</div>
+              <div class="day-title">МИНИ-ПРОЕКТ: CLI утилита для работы с текстом</div>
+              <ul class="day-tasks">
+                <li>Парсинг аргументов через os.Args или flag пакет</li>
+                <li>Команды: count-words, count-lines, find-word, reverse</li>
+                <li>Читай файл через os.Open + bufio.Scanner</li>
+                <li>Без AI — только документация и gobyexample.com</li>
+              </ul>
+              <div class="day-tags"><span class="dtag orange">проект</span><span class="dtag">cli</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- WEEK 2 -->
+      <div class="week">
+        <div class="week-header" onclick="toggleWeek(this)">
+          <div class="week-dot"></div>
+          <div class="week-title">Неделя 2 — Concurrency: горутины, каналы, sync</div>
+          <div class="week-days-label">Дни 8–14</div>
+        </div>
+        <div class="week-body">
+          <div class="day" data-id="d8">
+            <div class="day-check" onclick="toggleDay(this)"></div>
+            <div class="day-info">
+              <div class="day-label">День 8</div>
+              <div class="day-title">Goroutines — что это на самом деле</div>
+              <ul class="day-tasks">
+                <li>Goroutine vs OS thread: M:N планировщик, GOMAXPROCS</li>
+                <li>go func() — запуск, почему main() не ждёт</li>
+                <li>sync.WaitGroup — правильное ожидание горутин</li>
+                <li>Напиши: параллельный счётчик слов по 5 файлам</li>
+              </ul>
+              <div class="day-tags"><span class="dtag">goroutines</span><span class="dtag blue">concurrency</span></div>
+            </div>
+          </div>
+          <div class="day" data-id="d9">
+            <div class="day-check" onclick="toggleDay(this)"></div>
+            <div class="day-info">
+              <div class="day-label">День 9</div>
+              <div class="day-title">Channels — CSP и передача данных</div>
+              <ul class="day-tasks">
+                <li>Unbuffered vs buffered channels — когда блокируется</li>
+                <li>Направленность каналов: chan<-, <-chan</li>
+                <li>close() и range по каналу</li>
+                <li>Паттерн: pipeline из 3 стадий через каналы</li>
+              </ul>
+              <div class="day-tags"><span class="dtag">channels</span><span class="dtag blue">CSP</span></div>
+            </div>
+          </div>
+          <div class="day" data-id="d10">
+            <div class="day-check" onclick="toggleDay(this)"></div>
+            <div class="day-info">
+              <div class="day-label">День 10</div>
+              <div class="day-title">select, timeout, context.Context</div>
+              <ul class="day-tasks">
+                <li>select — мультиплексирование каналов, default case</li>
+                <li>time.After для timeout паттерна</li>
+                <li>context.WithTimeout, context.WithCancel — обязательно</li>
+                <li>Напиши: HTTP запрос с таймаутом через context</li>
+              </ul>
+              <div class="day-tags"><span class="dtag">select</span><span class="dtag">context</span><span class="dtag blue">timeout</span></div>
+            </div>
+          </div>
+          <div class="day" data-id="d11">
+            <div class="day-check" onclick="toggleDay(this)"></div>
+            <div class="day-info">
+              <div class="day-label">День 11</div>
+              <div class="day-title">sync пакет: Mutex, RWMutex, Once, atomic</div>
+              <ul class="day-tasks">
+                <li>Когда каналы — не лучший выбор (разделяемая память)</li>
+                <li>sync.Mutex vs sync.RWMutex — практика</li>
+                <li>sync.Once для singleton паттерна</li>
+                <li>Race detector: go test -race и go run -race</li>
+              </ul>
+              <div class="day-tags"><span class="dtag">mutex</span><span class="dtag blue">sync</span><span class="dtag orange">race</span></div>
+            </div>
+          </div>
+          <div class="day" data-id="d12">
+            <div class="day-check" onclick="toggleDay(this)"></div>
+            <div class="day-info">
+              <div class="day-label">День 12</div>
+              <div class="day-title">Worker Pool паттерн</div>
+              <ul class="day-tasks">
+                <li>Классический worker pool: jobs channel + results channel</li>
+                <li>Контроль количества горутин (semaphore через buffered chan)</li>
+                <li>Реализуй: параллельная загрузка URL списка (5 воркеров)</li>
+                <li>Добавь graceful shutdown через context</li>
+              </ul>
+              <div class="day-tags"><span class="dtag">worker pool</span><span class="dtag blue">patterns</span></div>
+            </div>
+          </div>
+          <div class="day" data-id="d13">
+            <div class="day-check" onclick="toggleDay(this)"></div>
+            <div class="day-info">
+              <div class="day-label">День 13</div>
+              <div class="day-title">Тестирование в Go</div>
+              <ul class="day-tasks">
+                <li>testing пакет: TestXxx, t.Error, t.Fatal, t.Run</li>
+                <li>Table-driven tests — стандарт в Go</li>
+                <li>Benchmarks: BenchmarkXxx, go test -bench</li>
+                <li>Покрой тестами код за прошлую неделю (target: 70%+)</li>
+              </ul>
+              <div class="day-tags"><span class="dtag purple">testing</span><span class="dtag purple">benchmarks</span></div>
+            </div>
+          </div>
+          <div class="day" data-id="d14">
+            <div class="day-check" onclick="toggleDay(this)"></div>
+            <div class="day-info">
+              <div class="day-label">День 14</div>
+              <div class="day-title">МИНИ-ПРОЕКТ: Concurrent веб-скрапер</div>
+              <ul class="day-tasks">
+                <li>Принимает список URL, парсит заголовки страниц параллельно</li>
+                <li>Worker pool на 10 воркеров</li>
+                <li>Context с timeout на каждый запрос</li>
+                <li>Результаты в CSV файл, graceful shutdown по Ctrl+C</li>
+              </ul>
+              <div class="day-tags"><span class="dtag orange">проект</span><span class="dtag">concurrency</span><span class="dtag blue">http</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- WEEK 3 -->
+      <div class="week">
+        <div class="week-header" onclick="toggleWeek(this)">
+          <div class="week-dot"></div>
+          <div class="week-title">Неделя 3 — Стандартная библиотека и инструменты</div>
+          <div class="week-days-label">Дни 15–21</div>
+        </div>
+        <div class="week-body">
+          <div class="day" data-id="d15">
+            <div class="day-check" onclick="toggleDay(this)"></div>
+            <div class="day-info">
+              <div class="day-label">День 15</div>
+              <div class="day-title">net/http: как работает HTTP сервер в Go</div>
+              <ul class="day-tasks">
+                <li>http.HandleFunc, http.ListenAndServe — что происходит внутри</li>
+                <li>http.Request: методы, хедеры, тело, URL параметры</li>
+                <li>http.ResponseWriter — статус коды, запись ответа</li>
+                <li>Напиши: HTTP сервер с 3 эндпоинтами без фреймворка</li>
+              </ul>
+              <div class="day-tags"><span class="dtag blue">http</span><span class="dtag blue">stdlib</span></div>
+            </div>
+          </div>
+          <div class="day" data-id="d16">
+            <div class="day-check" onclick="toggleDay(this)"></div>
+            <div class="day-info">
+              <div class="day-label">День 16</div>
+              <div class="day-title">encoding/json: сериализация и десериализация</div>
+              <ul class="day-tasks">
+                <li>json.Marshal / json.Unmarshal</li>
+                <li>struct tags: json:"name,omitempty"</li>
+                <li>Кастомные MarshalJSON / UnmarshalJSON</li>
+                <li>Обработка JSON из request body + отдача JSON ответа</li>
+              </ul>
+              <div class="day-tags"><span class="dtag">json</span><span class="dtag blue">stdlib</span></div>
+            </div>
+          </div>
+          <div class="day" data-id="d17">
+            <div class="day-check" onclick="toggleDay(this)"></div>
+            <div class="day-info">
+              <div class="day-label">День 17</div>
+              <div class="day-title">Middleware паттерн в net/http</div>
+              <ul class="day-tasks">
+                <li>http.Handler интерфейс и HandlerFunc — как это связано</li>
+                <li>Цепочка middleware через замыкания</li>
+                <li>Реализуй: Logging, Recover (panic), CORS middleware</li>
+                <li>Понять почему это важнее фреймворка</li>
+              </ul>
+              <div class="day-tags"><span class="dtag blue">middleware</span><span class="dtag">patterns</span></div>
+            </div>
+          </div>
+          <div class="day" data-id="d18">
+            <div class="day-check" onclick="toggleDay(this)"></div>
+            <div class="day-info">
+              <div class="day-label">День 18</div>
+              <div class="day-title">Работа с файлами, os, bufio, io</div>
+              <ul class="day-tasks">
+                <li>os.Open, os.Create, defer f.Close() — почему defer важен</li>
+                <li>bufio.Scanner, bufio.Writer — буферизация</li>
+                <li>io.Copy, io.TeeReader, io.MultiWriter</li>
+                <li>Напиши: CSV парсер и генератор без библиотек</li>
+              </ul>
+              <div class="day-tags"><span class="dtag">files</span><span class="dtag blue">io</span></div>
+            </div>
+          </div>
+          <div class="day" data-id="d19">
+            <div class="day-check" onclick="toggleDay(this)"></div>
+            <div class="day-info">
+              <div class="day-label">День 19</div>
+              <div class="day-title">Логирование: log/slog (structured logging)</div>
+              <ul class="day-tasks">
+                <li>Почему fmt.Println — плохая практика в бэкенде</li>
+                <li>log/slog (Go 1.21+): уровни, атрибуты, хендлеры</li>
+                <li>JSON handler для production логов</li>
+                <li>Добавь structured logging в скрапер из дня 14</li>
+              </ul>
+              <div class="day-tags"><span class="dtag purple">logging</span><span class="dtag blue">slog</span></div>
+            </div>
+          </div>
+          <div class="day" data-id="d20">
+            <div class="day-check" onclick="toggleDay(this)"></div>
+            <div class="day-info">
+              <div class="day-label">День 20</div>
+              <div class="day-title">Конфигурация: env переменные и config файлы</div>
+              <ul class="day-tasks">
+                <li>os.Getenv, os.LookupEnv — 12-factor app принцип</li>
+                <li>Пакет godotenv для .env файлов</li>
+                <li>Config struct с валидацией при старте приложения</li>
+                <li>Никогда не хардкодить секреты — практика</li>
+              </ul>
+              <div class="day-tags"><span class="dtag">config</span><span class="dtag orange">12factor</span></div>
+            </div>
+          </div>
+          <div class="day" data-id="d21">
+            <div class="day-check" onclick="toggleDay(this)"></div>
+            <div class="day-info">
+              <div class="day-label">День 21</div>
+              <div class="day-title">РЕВИЗИЯ ФАЗЫ 1 + рефакторинг</div>
+              <ul class="day-tasks">
+                <li>Пройдись по всему коду за 3 недели и почисти</li>
+                <li>go vet, staticcheck — разбери все предупреждения</li>
+                <li>Напиши README для каждого мини-проекта</li>
+                <li>Запушь на GitHub — это твоё портфолио</li>
+              </ul>
+              <div class="day-tags"><span class="dtag gray">review</span><span class="dtag purple">github</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="milestone green">
+        <strong>🎯 Milestone после Фазы 1</strong>
+        Ты пишешь Go код который сам понимаешь. Горутины и каналы не пугают. Есть 3 проекта на GitHub. Готов к работе с HTTP и базами данных.
+      </div>
+    </div>
+  </div>
+
+  <!-- PHASE 2 -->
+  <div class="phase" data-phase="2">
+    <div class="phase-header" onclick="togglePhase(this)">
+      <div class="phase-num">02</div>
+      <div class="phase-meta">
+        <div class="phase-name">Backend Core</div>
+        <div class="phase-range">Дни 22–49 · 4 недели</div>
+      </div>
+      <div class="phase-badge">Backend</div>
+      <div class="phase-chevron">▼</div>
+    </div>
+    <div class="phase-body">
+
+      <div class="resources">
+        <div class="resources-title">// ресурсы фазы</div>
+        <ul class="res-list">
+          <li>"Let's Go" — Alex Edwards (лучшая книга по Go веб-разработке)</li>
+          <li>PostgreSQL Tutorial — postgresql.org/docs</li>
+          <li>github.com/jackc/pgx — драйвер PostgreSQL</li>
+          <li>chi router — github.com/go-chi/chi</li>
+        </ul>
+      </div>
+
+      <!-- WEEK 4 -->
+      <div class="week">
+        <div class="week-header" onclick="toggleWeek(this)">
+          <div class="week-dot"></div>
+          <div class="week-title">Неделя 4 — PostgreSQL: от SELECT до транзакций</div>
+          <div class="week-days-label">Дни 22–28</div>
+        </div>
+        <div class="week-body">
+          <div class="day" data-id="d22">
+            <div class="day-check" onclick="toggleDay(this)"></div>
+            <div class="day-info">
+              <div class="day-label">День 22</div>
+              <div class="day-title">PostgreSQL setup + основы SQL которые нужны бэкендеру</div>
+              <ul class="day-tasks">
+                <li>Установи PostgreSQL через Docker: docker run postgres</li>
+                <li>Подключись через psql, создай базу, таблицу, вставь данные</li>
+                <li>SELECT с WHERE, JOIN (INNER, LEFT), GROUP BY, ORDER BY</li>
+                <li>Индексы — что это и зачем (B-tree, hash)</li>
+              </ul>
+              <div class="day-tags"><span class="dtag blue">postgres</span><span class="dtag blue">sql</span></div>
+            </div>
+          </div>
+          <div class="day" data-id="d23">
+            <div class="day-check" onclick="toggleDay(this)"></div>
+            <div class="day-info">
+              <div class="day-label">День 23</div>
+              <div class="day-title">Go + PostgreSQL через pgx без ORM</div>
+              <ul class="day-tasks">
+                <li>github.com/jackc/pgx/v5 — подключение, pool соединений</li>
+                <li>db.Query, db.QueryRow, db.Exec — разница</li>
+                <li>Prepared statements — зачем и SQL injection защита</li>
+                <li>Напиши CRUD для сущности User: Create, GetByID, Update, Delete</li>
+              </ul>
+              <div class="day-tags"><span class="dtag blue">pgx</span><span class="dtag orange">sql injection</span></div>
+            </div>
+          </div>
+          <div class="day" data-id="d24">
+            <div class="day-check" onclick="toggleDay(this)"></div>
+            <div class="day-info">
+              <div class="day-label">День 24</div>
+              <div class="day-title">Транзакции и миграции</div>
+              <ul class="day-tasks">
+                <li>BEGIN, COMMIT, ROLLBACK — ACID свойства на практике</li>
+                <li>Транзакции в Go: db.Begin(), tx.Commit(), defer tx.Rollback()</li>
+                <li>golang-migrate/migrate — управление миграциями</li>
+                <li>Создай 3 миграции: users, posts, comments</li>
+              </ul>
+              <div class="day-tasks"><span class="dtag blue">transactions</span><span class="dtag">migrations</span></div>
+            </div>
+          </div>
+          <div class="day" data-id="d25">
+            <div class="day-check" onclick="toggleDay(this)"></div>
+            <div class="day-info">
+              <div class="day-label">День 25</div>
+              <div class="day-title">Repository паттерн</div>
+              <ul class="day-tasks">
+                <li>Почему бизнес-логика не должна знать о SQL</li>
+                <li>Interface + implementation: UserRepository</li>
+                <li>Тестирование с mock репозиторием</li>
+                <li>Рефактори код дня 23 в repository паттерн</li>
+              </ul>
+              <div class="day-tags"><span class="dtag purple">repository</span><span class="dtag purple">patterns</span></div>
+            </div>
+          </div>
+          <div class="day" data-id="d26">
+            <div class="day-check" onclick="toggleDay(this)"></div>
+            <div class="day-info">
+              <div class="day-label">День 26</div>
+              <div class="day-title">Redis — кэширование и сессии</div>
+              <ul class="day-tasks">
+                <li>Redis через Docker, github.com/redis/go-redis</li>
+                <li>SET, GET, TTL, HSET — основные команды</li>
+                <li>Кэш-aside паттерн: сначала Redis, потом БД</li>
+                <li>Реализуй: кэш для GetUserByID с TTL 5 минут</li>
+              </ul>
+              <div class="day-tags"><span class="dtag blue">redis</span><span class="dtag blue">caching</span></div>
+            </div>
+          </div>
+          <div class="day" data-id="d27">
+            <div class="day-check" onclick="toggleDay(this)"></div>
+            <div class="day-info">
+              <div class="day-label">День 27</div>
+              <div class="day-title">sqlc — генерация Go кода из SQL</div>
+              <ul class="day-tasks">
+                <li>Что такое sqlc и зачем (type-safe SQL без ORM магии)</li>
+                <li>Напиши SQL запросы в .sql файлах, сгенерируй Go код</li>
+                <li>Сравни с ручным pgx кодом — плюсы и минусы</li>
+                <li>Интегрируй sqlc в проект</li>
+              </ul>
+              <div class="day-tags"><span class="dtag">sqlc</span><span class="dtag blue">codegen</span></div>
+            </div>
+          </div>
+          <div class="day" data-id="d28">
+            <div class="day-check" onclick="toggleDay(this)"></div>
+            <div class="day-info">
+              <div class="day-label">День 28</div>
+              <div class="day-title">СТАРТ ПРОЕКТА 1: REST API для блога</div>
+              <ul class="day-tasks">
+                <li>Спроектируй схему: users, posts, comments, tags</li>
+                <li>chi router, структура проекта по слоям</li>
+                <li>Эндпоинты: регистрация, создание поста, список постов с пагинацией</li>
+                <li>Этот проект продолжаешь до дня 42</li>
+              </ul>
+              <div class="day-tags"><span class="dtag orange">ПРОЕКТ 1</span><span class="dtag blue">rest api</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- WEEK 5 -->
+      <div class="week">
+        <div class="week-header" onclick="toggleWeek(this)">
+          <div class="week-dot"></div>
+          <div class="week-title">Неделя 5 — Аутентификация и безопасность</div>
+          <div class="week-days-label">Дни 29–35</div>
+        </div>
+        <div class="week-body">
+          <div class="day" data-id="d29">
+            <div class="day-check" onclick="toggleDay(this)"></div>
+            <div class="day-info">
+              <div class="day-label">День 29</div>
+              <div class="day-title">Хэширование паролей: bcrypt правильно</div>
+              <ul class="day-tasks">
+                <li>Почему MD5/SHA-1 — преступление для паролей</li>
+                <li>golang.org/x/crypto/bcrypt: GenerateFromPassword, CompareHashAndPassword</li>
+                <li>Стоимость bcrypt (cost factor) — баланс безопасности и скорости</li>
+                <li>Добавь в Проект 1: регистрация с хэшированием пароля</li>
+              </ul>
+              <div class="day-tags"><span class="dtag orange">security</span><span class="dtag">bcrypt</span></div>
+            </div>
+          </div>
+          <div class="day" data-id="d30">
+            <div class="day-check" onclick="toggleDay(this)"></div>
+            <div class="day-info">
+              <div class="day-label">День 30</div>
+              <div class="day-title">JWT авторизация</div>
+              <ul class="day-tasks">
+                <li>Как работает JWT: header.payload.signature</li>
+                <li>github.com/golang-jwt/jwt: создание и валидация токенов</li>
+                <li>Access token + Refresh token паттерн</li>
+                <li>Middleware для проверки токена в запросах</li>
+              </ul>
+              <div class="day-tags"><span class="dtag orange">JWT</span><span class="dtag blue">auth</span></div>
+            </div>
+          </div>
+          <div class="day" data-id="d31">
+            <div class="day-check" onclick="toggleDay(this)"></div>
+            <div class="day-info">
+              <div class="day-label">День 31</div>
+              <div class="day-title">Валидация входных данных</div>
+              <ul class="day-tasks">
+                <li>github.com/go-playground/validator — struct tags для валидации</li>
+                <li>Кастомные валидаторы (например: уникальный email)</li>
+                <li>Structured error responses: {"field": "email", "message": "..."}</li>
+                <li>Добавь валидацию ко всем эндпоинтам Проекта 1</li>
+              </ul>
+              <div class="day-tags"><span class="dtag orange">validation</span><span class="dtag blue">errors</span></div>
+            </div>
+          </div>
+          <div class="day" data-id="d32">
+            <div class="day-check" onclick="toggleDay(this)"></div>
+            <div class="day-info">
+              <div class="day-label">День 32</div>
+              <div class="day-title">Rate limiting и CORS</div>
+              <ul class="day-tasks">
+                <li>Rate limiting: token bucket алгоритм, golang.org/x/time/rate</li>
+                <li>Middleware с лимитом по IP</li>
+                <li>CORS — почему это нужно и как настроить правильно</li>
+                <li>Добавь в Проект 1</li>
+              </ul>
+              <div class="day-tasks"><span class="dtag orange">rate limit</span><span class="dtag blue">CORS</span></div>
+            </div>
+          </div>
+          <div class="day" data-id="d33">
+            <div class="day-check" onclick="toggleDay(this)"></div>
+            <div class="day-info">
+              <div class="day-label">День 33</div>
+              <div class="day-title">Тестирование HTTP handlers</div>
+              <ul class="day-tasks">
+                <li>httptest.NewRecorder, httptest.NewRequest</li>
+                <li>Мок репозиторий через интерфейс</li>
+                <li>Integration тесты с реальной тестовой БД</li>
+                <li>Покрой все handlers тестами (min 60%)</li>
+              </ul>
+              <div class="day-tags"><span class="dtag purple">testing</span><span class="dtag purple">httptest</span></div>
+            </div>
+          </div>
+          <div class="day" data-id="d34">
+            <div class="day-check" onclick="toggleDay(this)"></div>
+            <div class="day-info">
+              <div class="day-label">День 34</div>
+              <div class="day-title">Docker для Go приложений</div>
+              <ul class="day-tasks">
+                <li>Dockerfile: multi-stage build (builder + alpine)</li>
+                <li>docker-compose.yml: app + postgres + redis</li>
+                <li>Образ: должен быть < 20MB (scratch или alpine)</li>
+                <li>Контейниризируй Проект 1</li>
+              </ul>
+              <div class="day-tags"><span class="dtag blue">docker</span><span class="dtag blue">devops</span></div>
+            </div>
+          </div>
+          <div class="day" data-id="d35">
+            <div class="day-check" onclick="toggleDay(this)"></div>
+            <div class="day-info">
+              <div class="day-label">День 35</div>
+              <div class="day-title">Документация API: OpenAPI/Swagger</div>
+              <ul class="day-tasks">
+                <li>swaggo/swag — генерация Swagger из комментариев</li>
+                <li>Задокументируй все эндпоинты Проекта 1</li>
+                <li>Проверь API через Swagger UI</li>
+                <li>Напиши README с инструкцией по запуску</li>
+              </ul>
+              <div class="day-tags"><span class="dtag">swagger</span><span class="dtag gray">docs</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- WEEK 6 -->
+      <div class="week">
+        <div class="week-header" onclick="toggleWeek(this)">
+          <div class="week-dot"></div>
+          <div class="week-title">Неделя 6 — Архитектура: Clean Architecture</div>
+          <div class="week-days-label">Дни 36–42</div>
+        </div>
+        <div class="week-body">
+          <div class="day" data-id="d36">
+            <div class="day-check" onclick="toggleDay(this)"></div>
+            <div class="day-info">
+              <div class="day-label">День 36</div>
+              <div class="day-title">Clean Architecture — теория и применение в Go</div>
+              <ul class="day-tasks">
+                <li>Слои: Entities → Use Cases → Interface Adapters → Frameworks</li>
+                <li>Dependency Inversion в Go через интерфейсы</li>
+                <li>Почему это важно: тестируемость, замена БД без изменений бизнес-логики</li>
+                <li>Изучи: github.com/evrone/go-clean-template как референс</li>
+              </ul>
+              <div class="day-tags"><span class="dtag purple">architecture</span><span class="dtag purple">clean</span></div>
+            </div>
+          </div>
+          <div class="day" data-id="d37">
+            <div class="day-check" onclick="toggleDay(this)"></div>
+            <div class="day-info">
+              <div class="day-label">День 37</div>
+              <div class="day-title">Рефакторинг Проекта 1 под Clean Architecture</div>
+              <ul class="day-tasks">
+                <li>internal/domain/ — entities и repository interfaces</li>
+                <li>internal/usecase/ — бизнес-логика</li>
+                <li>internal/delivery/http/ — handlers</li>
+                <li>internal/repository/postgres/ — реализация</li>
+              </ul>
+              <div class="day-tags"><span class="dtag purple">refactoring</span><span class="dtag orange">ПРОЕКТ 1</span></div>
+            </div>
+          </div>
+          <div class="day" data-id="d38">
+            <div class="day-check" onclick="toggleDay(this)"></div>
+            <div class="day-info">
+              <div class="day-label">День 38</div>
+              <div class="day-title">Dependency Injection в Go</div>
+              <ul class="day-tasks">
+                <li>Ручной DI через конструкторы (предпочтительно)</li>
+                <li>google/wire — code generation для DI</li>
+                <li>Почему глобальные переменные — зло</li>
+                <li>Рефактори main.go: wire всё через конструкторы</li>
+              </ul>
+              <div class="day-tags"><span class="dtag purple">DI</span><span class="dtag purple">wire</span></div>
+            </div>
+          </div>
+          <div class="day" data-id="d39">
+            <div class="day-check" onclick="toggleDay(this)"></div>
+            <div class="day-info">
+              <div class="day-label">День 39</div>
+              <div class="day-title">Graceful shutdown и health checks</div>
+              <ul class="day-tasks">
+                <li>os/signal: SIGINT, SIGTERM — как правильно останавливать сервер</li>
+                <li>http.Server.Shutdown(ctx) — ждём завершения запросов</li>
+                <li>Health check эндпоинт: /health, /ready</li>
+                <li>Добавь в Проект 1, проверь что работает с Docker</li>
+              </ul>
+              <div class="day-tags"><span class="dtag blue">graceful</span><span class="dtag blue">health</span></div>
+            </div>
+          </div>
+          <div class="day" data-id="d40">
+            <div class="day-check" onclick="toggleDay(this)"></div>
+            <div class="day-info">
+              <div class="day-label">День 40</div>
+              <div class="day-title">Pагинация, фильтрация, сортировка</div>
+              <ul class="day-tasks">
+                <li>Cursor-based vs offset-based pagination — когда что</li>
+                <li>Безопасная сортировка (не напрямую из query params в SQL)</li>
+                <li>Мета-данные ответа: total, page, per_page, has_next</li>
+                <li>Добавь в список постов Проекта 1</li>
+              </ul>
+              <div class="day-tags"><span class="dtag blue">pagination</span><span class="dtag blue">api design</span></div>
+            </div>
+          </div>
+          <div class="day" data-id="d41">
+            <div class="day-check" onclick="toggleDay(this)"></div>
+            <div class="day-info">
+              <div class="day-label">День 41</div>
+              <div class="day-title">Загрузка файлов и работа с S3</div>
+              <ul class="day-tasks">
+                <li>multipart/form-data — загрузка файлов в HTTP</li>
+                <li>MinIO локально как S3-совместимое хранилище (Docker)</li>
+                <li>aws-sdk-go-v2/s3 для работы с MinIO/S3</li>
+                <li>Загрузка аватарки пользователя в Проект 1</li>
+              </ul>
+              <div class="day-tags"><span class="dtag blue">files</span><span class="dtag blue">S3</span></div>
+            </div>
+          </div>
+          <div class="day" data-id="d42">
+            <div class="day-check" onclick="toggleDay(this)"></div>
+            <div class="day-info">
+              <div class="day-label">День 42</div>
+              <div class="day-title">ФИНАЛ ПРОЕКТА 1 + Code Review</div>
+              <ul class="day-tasks">
+                <li>Полная ревизия: no TODO, no hardcoded values, no panic</li>
+                <li>go vet + staticcheck + golangci-lint — ноль ошибок</li>
+                <li>Напиши CHANGELOG.md и полный README</li>
+                <li>Запушь, попроси кого-то сделать code review (GitHub issues)</li>
+              </ul>
+              <div class="day-tags"><span class="dtag orange">ПРОЕКТ 1 ГОТОВ</span><span class="dtag purple">github</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- WEEK 7 -->
+      <div class="week">
+        <div class="week-header" onclick="toggleWeek(this)">
+          <div class="week-dot"></div>
+          <div class="week-title">Неделя 7 — Очереди, Email, Background jobs</div>
+          <div class="week-days-label">Дни 43–49</div>
+        </div>
+        <div class="week-body">
+          <div class="day" data-id="d43">
+            <div class="day-check" onclick="toggleDay(this)"></div>
+            <div class="day-info">
+              <div class="day-label">День 43</div>
+              <div class="day-title">Message Queues: теория и Redis Queue</div>
+              <ul class="day-tasks">
+                <li>Зачем очереди: decoupling, retry logic, async processing</li>
+                <li>asynq — Redis-based job queue для Go</li>
+                <li>Producer/Consumer паттерн</li>
+                <li>Задача: отправка email после регистрации (async)</li>
+              </ul>
+              <div class="day-tags"><span class="dtag blue">queues</span><span class="dtag blue">asynq</span></div>
+            </div>
+          </div>
+          <div class="day" data-id="d44">
+            <div class="day-check" onclick="toggleDay(this)"></div>
+            <div class="day-info">
+              <div class="day-label">День 44</div>
+              <div class="day-title">Email: SMTP и шаблоны</div>
+              <ul class="day-tasks">
+                <li>net/smtp или gopkg.in/gomail.v2</li>
+                <li>HTML шаблоны через html/template</li>
+                <li>Mailtrap для тестирования (бесплатно)</li>
+                <li>Email верификация аккаунта — полный флоу</li>
+              </ul>
+              <div class="day-tags"><span class="dtag">email</span><span class="dtag">smtp</span></div>
+            </div>
+          </div>
+          <div class="day" data-id="d45">
+            <div class="day-check" onclick="toggleDay(this)"></div>
+            <div class="day-info">
+              <div class="day-label">День 45</div>
+              <div class="day-title">Cron jobs и scheduled tasks</div>
+              <ul class="day-tasks">
+                <li>robfig/cron — cron job scheduler</li>
+                <li>Задачи: очистка expired токенов, статистика, бэкапы</li>
+                <li>Важно: один instance должен выполнять job (distributed lock через Redis)</li>
+                <li>Добавь в Проект 1: ежедневная статистика</li>
+              </ul>
+              <div class="day-tags"><span class="dtag blue">cron</span><span class="dtag blue">scheduler</span></div>
+            </div>
+          </div>
+          <div class="day" data-id="d46">
+            <div class="day-check" onclick="toggleDay(this)"></div>
+            <div class="day-info">
+              <div class="day-label">День 46</div>
+              <div class="day-title">WebSockets основы</div>
+              <ul class="day-tasks">
+                <li>gorilla/websocket или nhooyr.io/websocket</li>
+                <li>Upgrade HTTP → WebSocket</li>
+                <li>Hub паттерн: broadcast сообщений</li>
+                <li>Простой чат: join room, send message, broadcast</li>
+              </ul>
+              <div class="day-tags"><span class="dtag blue">websocket</span><span class="dtag blue">realtime</span></div>
+            </div>
+          </div>
+          <div class="day" data-id="d47">
+            <div class="day-check" onclick="toggleDay(this)"></div>
+            <div class="day-info">
+              <div class="day-label">День 47</div>
+              <div class="day-title">Мониторинг: Prometheus + Grafana</div>
+              <ul class="day-tasks">
+                <li>prometheus/client_golang — expose метрик</li>
+                <li>Стандартные метрики: latency, RPS, error rate</li>
+                <li>Docker compose: app + prometheus + grafana</li>
+                <li>Один дашборд с ключевыми метриками</li>
+              </ul>
+              <div class="day-tags"><span class="dtag blue">prometheus</span><span class="dtag blue">monitoring</span></div>
+            </div>
+          </div>
+          <div class="day" data-id="d48">
+            <div class="day-check" onclick="toggleDay(this)"></div>
+            <div class="day-info">
+              <div class="day-label">День 48</div>
+              <div class="day-title">Profiling и оптимизация</div>
+              <ul class="day-tasks">
+                <li>pprof — CPU и memory профилирование</li>
+                <li>go tool pprof + flamegraph</li>
+                <li>Найди и исправь узкое место в своём коде</li>
+                <li>Benchmark сравнение до/после оптимизации</li>
+              </ul>
+              <div class="day-tags"><span class="dtag purple">pprof</span><span class="dtag purple">optimization</span></div>
+            </div>
+          </div>
+          <div class="day" data-id="d49">
+            <div class="day-check" onclick="toggleDay(this)"></div>
+            <div class="day-info">
+              <div class="day-label">День 49</div>
+              <div class="day-title">GitHub Actions CI/CD pipeline</div>
+              <ul class="day-tasks">
+                <li>.github/workflows/ci.yml: lint + test + build</li>
+                <li>Запуск PostgreSQL и Redis в CI (services)</li>
+                <li>Покрытие кода: go test -coverprofile, Codecov</li>
+                <li>Добавь badge в README</li>
+              </ul>
+              <div class="day-tags"><span class="dtag blue">CI/CD</span><span class="dtag blue">github actions</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="milestone blue">
+        <strong>🎯 Milestone после Фазы 2</strong>
+        Есть полноценный REST API с аутентификацией, тестами, Docker, CI/CD и мониторингом. Понимаешь архитектуру. Это уже сильное Junior портфолио.
+      </div>
+    </div>
+  </div>
+
+  <!-- PHASE 3 -->
+  <div class="phase" data-phase="3">
+    <div class="phase-header" onclick="togglePhase(this)">
+      <div class="phase-num">03</div>
+      <div class="phase-meta">
+        <div class="phase-name">Системное мышление</div>
+        <div class="phase-range">Дни 50–70 · 3 недели</div>
+      </div>
+      <div class="phase-badge">Advanced</div>
+      <div class="phase-chevron">▼</div>
+    </div>
+    <div class="phase-body">
+
+      <div class="resources">
+        <div class="resources-title">// ресурсы фазы</div>
+        <ul class="res-list">
+          <li>"Designing Data-Intensive Applications" — Kleppmann (главы 1, 3, 5)</li>
+          <li>gRPC.io — официальная документация</li>
+          <li>Apache Kafka quickstart</li>
+          <li>Kubernetes.io tutorials</li>
+        </ul>
+      </div>
+
+      <!-- WEEK 8 -->
+      <div class="week">
+        <div class="week-header" onclick="toggleWeek(this)">
+          <div class="week-dot"></div>
+          <div class="week-title">Неделя 8 — gRPC и микросервисы</div>
+          <div class="week-days-label">Дни 50–56</div>
+        </div>
+        <div class="week-body">
+          <div class="day" data-id="d50">
+            <div class="day-check" onclick="toggleDay(this)"></div>
+            <div class="day-info">
+              <div class="day-label">День 50</div>
+              <div class="day-title">Protocol Buffers и gRPC</div>
+              <ul class="day-tasks">
+                <li>Protobuf: .proto файл, генерация Go кода</li>
+                <li>gRPC: Unary, Server Streaming, Client Streaming, Bidirectional</li>
+                <li>Сравни с REST: когда gRPC лучше</li>
+                <li>Напиши: простой gRPC сервис UserService</li>
+              </ul>
+              <div class="day-tags"><span class="dtag purple">gRPC</span><span class="dtag purple">protobuf</span></div>
+            </div>
+          </div>
+          <div class="day" data-id="d51">
+            <div class="day-check" onclick="toggleDay(this)"></div>
+            <div class="day-info">
+              <div class="day-label">День 51</div>
+              <div class="day-title">Микросервисная архитектура: теория</div>
+              <ul class="day-tasks">
+                <li>Monolith vs Microservices: когда переходить</li>
+                <li>Service discovery, load balancing на концептуальном уровне</li>
+                <li>Distributed tracing: что такое trace ID</li>
+                <li>Изучи: how Uber/Spotify moved to microservices (статьи)</li>
+              </ul>
+              <div class="day-tags"><span class="dtag purple">microservices</span><span class="dtag purple">architecture</span></div>
+            </div>
+          </div>
+          <div class="day" data-id="d52">
+            <div class="day-check" onclick="toggleDay(this)"></div>
+            <div class="day-info">
+              <div class="day-label">День 52</div>
+              <div class="day-title">Kafka: event-driven архитектура</div>
+              <ul class="day-tasks">
+                <li>Kafka через Docker, темы, партиции, consumer groups</li>
+                <li>github.com/segmentio/kafka-go — producer и consumer в Go</li>
+                <li>At-least-once delivery и идемпотентность</li>
+                <li>Напиши: user.created событие, consumer обновляет статистику</li>
+              </ul>
+              <div class="day-tags"><span class="dtag purple">kafka</span><span class="dtag purple">event-driven</span></div>
+            </div>
+          </div>
+          <div class="day" data-id="d53">
+            <div class="day-check" onclick="toggleDay(this)"></div>
+            <div class="day-info">
+              <div class="day-label">День 53</div>
+              <div class="day-title">СТАРТ ПРОЕКТА 2: Микросервисный чат</div>
+              <ul class="day-tasks">
+                <li>2 сервиса: auth-service (gRPC) + chat-service (WebSocket)</li>
+                <li>Kafka между сервисами для событий</li>
+                <li>Каждый сервис — отдельная БД</li>
+                <li>docker-compose поднимает всё</li>
+              </ul>
+              <div class="day-tags"><span class="dtag orange">ПРОЕКТ 2</span><span class="dtag purple">microservices</span></div>
+            </div>
+          </div>
+          <div class="day" data-id="d54">
+            <div class="day-check" onclick="toggleDay(this)"></div>
+            <div class="day-info">
+              <div class="day-label">День 54</div>
+              <div class="day-title">OpenTelemetry: распределённый трейсинг</div>
+              <ul class="day-tasks">
+                <li>go.opentelemetry.io/otel — инструментирование</li>
+                <li>Jaeger через Docker для визуализации трейсов</li>
+                <li>Пробрось trace ID через gRPC metadata</li>
+                <li>Посмотри waterfall диаграмму запроса через 2 сервиса</li>
+              </ul>
+              <div class="day-tags"><span class="dtag purple">tracing</span><span class="dtag purple">otel</span></div>
+            </div>
+          </div>
+          <div class="day" data-id="d55">
+            <div class="day-check" onclick="toggleDay(this)"></div>
+            <div class="day-info">
+              <div class="day-label">День 55</div>
+              <div class="day-title">Kubernetes основы (локально: minikube)</div>
+              <ul class="day-tasks">
+                <li>Pod, Deployment, Service, ConfigMap, Secret</li>
+                <li>kubectl: apply, get, logs, exec, port-forward</li>
+                <li>Задеплой Проект 1 в minikube</li>
+                <li>Liveness и readiness probes</li>
+              </ul>
+              <div class="day-tags"><span class="dtag blue">k8s</span><span class="dtag blue">devops</span></div>
+            </div>
+          </div>
+          <div class="day" data-id="d56">
+            <div class="day-check" onclick="toggleDay(this)"></div>
+            <div class="day-info">
+              <div class="day-label">День 56</div>
+              <div class="day-title">Безопасность: OWASP Top 10 для Go</div>
+              <ul class="day-tasks">
+                <li>SQL Injection, XSS, CSRF — как предотвратить в Go</li>
+                <li>Secrets management: не в коде, не в git</li>
+                <li>Аудит зависимостей: govulncheck</li>
+                <li>Проверь Проект 1 на уязвимости</li>
+              </ul>
+              <div class="day-tags"><span class="dtag orange">security</span><span class="dtag orange">OWASP</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- WEEK 9 -->
+      <div class="week">
+        <div class="week-header" onclick="toggleWeek(this)">
+          <div class="week-dot"></div>
+          <div class="week-title">Неделя 9 — Производительность и базы данных</div>
+          <div class="week-days-label">Дни 57–63</div>
+        </div>
+        <div class="week-body">
+          <div class="day" data-id="d57">
+            <div class="day-check" onclick="toggleDay(this)"></div>
+            <div class="day-info">
+              <div class="day-label">День 57</div>
+              <div class="day-title">PostgreSQL: индексы и EXPLAIN ANALYZE</div>
+              <ul class="day-tasks">
+                <li>EXPLAIN ANALYZE — читать план запроса</li>
+                <li>Когда индекс не работает (low cardinality, функции на столбце)</li>
+                <li>Составные индексы, partial индексы, covering индексы</li>
+                <li>Найди медленные запросы в Проекте 1 и оптимизируй</li>
+              </ul>
+              <div class="day-tags"><span class="dtag blue">postgres</span><span class="dtag purple">optimization</span></div>
+            </div>
+          </div>
+          <div class="day" data-id="d58">
+            <div class="day-check" onclick="toggleDay(this)"></div>
+            <div class="day-info">
+              <div class="day-label">День 58</div>
+              <div class="day-title">N+1 проблема и connection pooling</div>
+              <ul class="day-tasks">
+                <li>N+1: что это, как найти, как исправить (JOIN или batch)</li>
+                <li>pgxpool — правильные настройки pool (min, max, idle)</li>
+                <li>pgBouncer — зачем нужен connection pooler перед PostgreSQL</li>
+                <li>Нагрузочный тест: k6 или hey до/после оптимизации</li>
+              </ul>
+              <div class="day-tags"><span class="dtag purple">N+1</span><span class="dtag blue">pooling</span></div>
+            </div>
+          </div>
+          <div class="day" data-id="d59">
+            <div class="day-check" onclick="toggleDay(this)"></div>
+            <div class="day-info">
+              <div class="day-label">День 59</div>
+              <div class="day-title">Redis advanced: Pub/Sub, Lua, pipelines</div>
+              <ul class="day-tasks">
+                <li>Pub/Sub для realtime уведомлений</li>
+                <li>Pipeline — батчинг команд для производительности</li>
+                <li>Redis как rate limiter (sliding window через Lua)</li>
+                <li>Замени простой rate limiter в Проекте 1 на Redis</li>
+              </ul>
+              <div class="day-tags"><span class="dtag blue">redis</span><span class="dtag blue">pubsub</span></div>
+            </div>
+          </div>
+          <div class="day" data-id="d60">
+            <div class="day-check" onclick="toggleDay(this)"></div>
+            <div class="day-info">
+              <div class="day-label">День 60</div>
+              <div class="day-title">Load testing и capacity planning</div>
+              <ul class="day-tasks">
+                <li>k6 — написать load test скрипт на JS</li>
+                <li>Метрики: RPS, P50/P95/P99 latency, error rate</li>
+                <li>Найди bottleneck своего приложения</li>
+                <li>Запиши результаты в README</li>
+              </ul>
+              <div class="day-tags"><span class="dtag purple">load testing</span><span class="dtag purple">k6</span></div>
+            </div>
+          </div>
+          <div class="day" data-id="d61">
+            <div class="day-check" onclick="toggleDay(this)"></div>
+            <div class="day-info">
+              <div class="day-label">День 61</div>
+              <div class="day-title">Generics в Go 1.18+ (практика)</div>
+              <ul class="day-tasks">
+                <li>Type parameters: когда generics уместны</li>
+                <li>Constraints: any, comparable, кастомные</li>
+                <li>Реализуй: generic Set[T], generic Result[T, E], generic pagination</li>
+                <li>Когда НЕ надо generics (interface{} vs generic)</li>
+              </ul>
+              <div class="day-tags"><span class="dtag">generics</span><span class="dtag">go 1.18+</span></div>
+            </div>
+          </div>
+          <div class="day" data-id="d62">
+            <div class="day-check" onclick="toggleDay(this)"></div>
+            <div class="day-info">
+              <div class="day-label">День 62</div>
+              <div class="day-title">Читай чужой Production Go код</div>
+              <ul class="day-tasks">
+                <li>Изучи: github.com/grafana/grafana (Go backend)</li>
+                <li>Изучи: github.com/minio/minio (Go, высоконагруженный)</li>
+                <li>Найди 3 паттерна которые ты ещё не применял</li>
+                <li>Запиши в свой "TIL" (Today I Learned) файл</li>
+              </ul>
+              <div class="day-tags"><span class="dtag gray">reading</span><span class="dtag gray">open source</span></div>
+            </div>
+          </div>
+          <div class="day" data-id="d63">
+            <div class="day-check" onclick="toggleDay(this)"></div>
+            <div class="day-info">
+              <div class="day-label">День 63</div>
+              <div class="day-title">ФИНАЛ ПРОЕКТА 2 + деплой</div>
+              <ul class="day-tasks">
+                <li>Задеплой в minikube с Helm chart (или просто k8s манифесты)</li>
+                <li>Полный README с архитектурной схемой</li>
+                <li>Запиши 3-минутное видео как работает (Loom)</li>
+                <li>Запушь и поделись в Go Telegram чатах</li>
+              </ul>
+              <div class="day-tags"><span class="dtag orange">ПРОЕКТ 2 ГОТОВ</span><span class="dtag blue">k8s</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- WEEK 10 -->
+      <div class="week">
+        <div class="week-header" onclick="toggleWeek(this)">
+          <div class="week-dot"></div>
+          <div class="week-title">Неделя 10 — Алгоритмы и системный дизайн</div>
+          <div class="week-days-label">Дни 64–70</div>
+        </div>
+        <div class="week-body">
+          <div class="day" data-id="d64">
+            <div class="day-check" onclick="toggleDay(this)"></div>
+            <div class="day-info">
+              <div class="day-label">Дни 64–65</div>
+              <div class="day-title">LeetCode на Go: Easy/Medium уровень</div>
+              <ul class="day-tasks">
+                <li>10 задач: Two Sum, Valid Parentheses, Merge Sorted Lists и др.</li>
+                <li>Решай на Go, без AI</li>
+                <li>Цель: понять time/space complexity каждого решения</li>
+                <li>Не нужно решить всё — нужно понимать подходы</li>
+              </ul>
+              <div class="day-tags"><span class="dtag purple">algorithms</span><span class="dtag purple">leetcode</span></div>
+            </div>
+          </div>
+          <div class="day" data-id="d66">
+            <div class="day-check" onclick="toggleDay(this)"></div>
+            <div class="day-info">
+              <div class="day-label">Дни 66–67</div>
+              <div class="day-title">System Design: URL Shortener и Rate Limiter</div>
+              <ul class="day-tasks">
+                <li>Как бы ты спроектировал bit.ly? Нарисуй схему</li>
+                <li>Компоненты: база данных, кэш, хэш функция, редиректы</li>
+                <li>Distributed rate limiter: алгоритмы, Redis, edge cases</li>
+                <li>Запиши решения в Markdown — это подготовка к интервью</li>
+              </ul>
+              <div class="day-tags"><span class="dtag purple">system design</span><span class="dtag purple">interview</span></div>
+            </div>
+          </div>
+          <div class="day" data-id="d68">
+            <div class="day-check" onclick="toggleDay(this)"></div>
+            <div class="day-info">
+              <div class="day-label">День 68</div>
+              <div class="day-title">Типичные вопросы Go интервью</div>
+              <ul class="day-tasks">
+                <li>Goroutine leaks — как найти и предотвратить</li>
+                <li>Interface vs concrete type — когда что</li>
+                <li>Slice gotchas: append и shared underlying array</li>
+                <li>Ответь на 20 вопросов из списка go-interview-questions</li>
+              </ul>
+              <div class="day-tags"><span class="dtag orange">interview</span><span class="dtag orange">go gotchas</span></div>
+            </div>
+          </div>
+          <div class="day" data-id="d69">
+            <div class="day-check" onclick="toggleDay(this)"></div>
+            <div class="day-info">
+              <div class="day-label">День 69</div>
+              <div class="day-title">Обновление LinkedIn и резюме</div>
+              <ul class="day-tasks">
+                <li>Список навыков: Go, PostgreSQL, Redis, Docker, Kubernetes, gRPC</li>
+                <li>2 проекта с описанием технического стека</li>
+                <li>GitHub profile README с твоими проектами</li>
+                <li>Начни мониторить hh.kz и LinkedIn по Go вакансиям</li>
+              </ul>
+              <div class="day-tags"><span class="dtag gray">career</span><span class="dtag gray">linkedin</span></div>
+            </div>
+          </div>
+          <div class="day" data-id="d70">
+            <div class="day-check" onclick="toggleDay(this)"></div>
+            <div class="day-info">
+              <div class="day-label">День 70</div>
+              <div class="day-title">РЕВИЗИЯ ФАЗЫ 3 + план финальной фазы</div>
+              <ul class="day-tasks">
+                <li>Что из фазы 3 ещё нужно углубить?</li>
+                <li>Оцени свой уровень честно: что знаешь хорошо, что слабо</li>
+                <li>Определи тему Проекта 3 (финального)</li>
+                <li>Отдохни — это половина пути</li>
+              </ul>
+              <div class="day-tags"><span class="dtag gray">review</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="milestone purple">
+        <strong>🎯 Milestone после Фазы 3</strong>
+        Понимаешь микросервисы, Kafka, gRPC, Kubernetes. Можешь говорить о производительности и системном дизайне. Это уровень уверенного Junior / слабого Middle.
+      </div>
+    </div>
+  </div>
+
+  <!-- PHASE 4 -->
+  <div class="phase" data-phase="4">
+    <div class="phase-header" onclick="togglePhase(this)">
+      <div class="phase-num">04</div>
+      <div class="phase-meta">
+        <div class="phase-name">Финальный проект + Job Hunt</div>
+        <div class="phase-range">Дни 71–90 · 3 недели</div>
+      </div>
+      <div class="phase-badge">Launch</div>
+      <div class="phase-chevron">▼</div>
+    </div>
+    <div class="phase-body">
+
+      <div class="resources">
+        <div class="resources-title">// задача фазы</div>
+        <ul class="res-list">
+          <li>Построй проект который показывает ВСЁ что ты умеешь</li>
+          <li>Начни активно откликаться на вакансии</li>
+          <li>Готовься к техническим интервью</li>
+        </ul>
+      </div>
+
+      <!-- WEEK 11-13 -->
+      <div class="week">
+        <div class="week-header" onclick="toggleWeek(this)">
+          <div class="week-dot"></div>
+          <div class="week-title">Недели 11–13 — Финальный проект и трудоустройство</div>
+          <div class="week-days-label">Дни 71–90</div>
+        </div>
+        <div class="week-body">
+          <div class="day" data-id="d71">
+            <div class="day-check" onclick="toggleDay(this)"></div>
+            <div class="day-info">
+              <div class="day-label">Дни 71–77</div>
+              <div class="day-title">ПРОЕКТ 3: Финальный — твой выбор темы</div>
+              <ul class="day-tasks">
+                <li>Варианты: E-commerce API, Task Management System, Social Network Backend</li>
+                <li>Обязательно: Clean Arch + gRPC или Kafka + PostgreSQL + Redis</li>
+                <li>Обязательно: Docker + CI/CD + мониторинг</li>
+                <li>Обязательно: тесты 70%+ coverage</li>
+              </ul>
+              <div class="day-tags"><span class="dtag orange">ПРОЕКТ 3</span><span class="dtag orange">portfolio</span></div>
+            </div>
+          </div>
+          <div class="day" data-id="d78">
+            <div class="day-check" onclick="toggleDay(this)"></div>
+            <div class="day-info">
+              <div class="day-label">Дни 78–80</div>
+              <div class="day-title">Mock интервью и технические вопросы</div>
+              <ul class="day-tasks">
+                <li>Live coding на Go: решай Medium LeetCode вслух</li>
+                <li>System design вопросы: "Спроектируй Instagram feed"</li>
+                <li>Go-специфичные: что будет с этим кодом (goroutine leaks)</li>
+                <li>Попроси друга или выйди на Pramp/Interviewing.io</li>
+              </ul>
+              <div class="day-tags"><span class="dtag orange">interview prep</span><span class="dtag purple">system design</span></div>
+            </div>
+          </div>
+          <div class="day" data-id="d81">
+            <div class="day-check" onclick="toggleDay(this)"></div>
+            <div class="day-info">
+              <div class="day-label">Дни 81–85</div>
+              <div class="day-title">Активный поиск работы</div>
+              <ul class="day-tasks">
+                <li>hh.kz: Junior Go Developer / Backend Developer — 10 откликов в день</li>
+                <li>LinkedIn: cold outreach техлидам Go компаний в Казахстане</li>
+                <li>Telegram: @golang_jobs_kz, @it_jobs_kz</li>
+                <li>IT Park Astana, Kolesa, Kaspi, Jusan — прямые заявки</li>
+              </ul>
+              <div class="day-tags"><span class="dtag gray">job search</span><span class="dtag gray">hh.kz</span></div>
+            </div>
+          </div>
+          <div class="day" data-id="d86">
+            <div class="day-check" onclick="toggleDay(this)"></div>
+            <div class="day-info">
+              <div class="day-label">Дни 86–88</div>
+              <div class="day-title">Open Source вклад</div>
+              <ul class="day-tasks">
+                <li>Найди Go проект с лейблом "good first issue"</li>
+                <li>Исправь баг или добавь тест</li>
+                <li>Открой Pull Request — это отличный сигнал для работодателей</li>
+                <li>Даже маленький PR в реальный проект ценнее 10 pet projects</li>
+              </ul>
+              <div class="day-tags"><span class="dtag purple">open source</span><span class="dtag purple">pr</span></div>
+            </div>
+          </div>
+          <div class="day" data-id="d89">
+            <div class="day-check" onclick="toggleDay(this)"></div>
+            <div class="day-info">
+              <div class="day-label">День 89</div>
+              <div class="day-title">Финализация портфолио</div>
+              <ul class="day-tasks">
+                <li>GitHub: 3 репо с красивыми README и архитектурными схемами</li>
+                <li>Каждый проект: описание, стек, как запустить, скриншоты/схемы</li>
+                <li>Закреплённые репозитории на профиле</li>
+                <li>GitHub contribution graph должен быть зелёным</li>
+              </ul>
+              <div class="day-tags"><span class="dtag purple">portfolio</span><span class="dtag purple">github</span></div>
+            </div>
+          </div>
+          <div class="day" data-id="d90">
+            <div class="day-check" onclick="toggleDay(this)"></div>
+            <div class="day-info">
+              <div class="day-label">День 90</div>
+              <div class="day-title">🎉 ДЕНЬ 90 — Ретроспектива</div>
+              <ul class="day-tasks">
+                <li>Напиши что умел в день 1 и что умеешь сейчас</li>
+                <li>Какие темы хочешь углубить дальше</li>
+                <li>Следующий шаг: если нет оффера — продолжай, этот темп работает</li>
+                <li>Ты уже Junior Go разработчик — просто продолжай это доказывать</li>
+              </ul>
+              <div class="day-tags"><span class="dtag orange">🚀 финиш</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="milestone orange">
+        <strong>🎯 После 90 дней</strong>
+        3 проекта на GitHub, понимание всего стека от HTTP до Kafka, готовое резюме, активный поиск. Junior Go разработчики с таким портфолио в Казахстане находят работу за 1–3 месяца. Медиана: 300–450k тенге на старте.
+      </div>
+
+    </div>
+  </div>
+
+</div>
+
+<button class="reset-btn" onclick="resetProgress()">↺ сбросить прогресс</button>
+
+<script>
+  const STORAGE_KEY = 'go_roadmap_progress_v1';
+
+  function saveProgress() {
+    const checked = [];
+    document.querySelectorAll('.day-check.checked').forEach(el => {
+      checked.push(el.closest('.day').dataset.id);
+    });
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(checked));
+    updateProgress();
+  }
+
+  function loadProgress() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+      saved.forEach(id => {
+        const day = document.querySelector(`.day[data-id="${id}"]`);
+        if (day) {
+          day.querySelector('.day-check').classList.add('checked');
+          day.querySelector('.day-check').textContent = '✓';
+          day.classList.add('checked-day');
+        }
+      });
+    } catch(e) {}
+    updateProgress();
+  }
+
+  function toggleDay(el) {
+    const isChecked = el.classList.toggle('checked');
+    el.textContent = isChecked ? '✓' : '';
+    el.closest('.day').classList.toggle('checked-day', isChecked);
+    saveProgress();
+  }
+
+  function updateProgress() {
+    const total = document.querySelectorAll('.day').length;
+    const done = document.querySelectorAll('.day-check.checked').length;
+    const pct = Math.round((done / total) * 100);
+    document.getElementById('pct').textContent = pct + '%';
+    document.getElementById('pbar').style.width = pct + '%';
+
+    // Phase pills
+    const phases = [
+      { id: 'pp1', days: Array.from({length:21}, (_,i) => 'd'+(i+1)) },
+      { id: 'pp2', days: Array.from({length:28}, (_,i) => 'd'+(i+22)) },
+      { id: 'pp3', days: Array.from({length:21}, (_,i) => 'd'+(i+50)) },
+      { id: 'pp4', days: Array.from({length:20}, (_,i) => 'd'+(i+71)) },
+    ];
+
+    phases.forEach(p => {
+      const phaseDone = p.days.filter(id => {
+        const el = document.querySelector(`.day[data-id="${id}"] .day-check`);
+        return el && el.classList.contains('checked');
+      }).length;
+      const pill = document.getElementById(p.id);
+      pill.classList.toggle('active', phaseDone > 0);
+    });
+  }
+
+  function togglePhase(el) {
+    el.closest('.phase').classList.toggle('open');
+  }
+
+  function toggleWeek(el) {
+    el.closest('.week').classList.toggle('open');
+  }
+
+  function resetProgress() {
+    if (!confirm('Сбросить весь прогресс?')) return;
+    localStorage.removeItem(STORAGE_KEY);
+    document.querySelectorAll('.day-check').forEach(el => {
+      el.classList.remove('checked');
+      el.textContent = '';
+    });
+    document.querySelectorAll('.day').forEach(el => el.classList.remove('checked-day'));
+    updateProgress();
+  }
+
+  // Open first phase by default
+  document.querySelector('.phase[data-phase="1"]').classList.add('open');
+  document.querySelector('.phase[data-phase="1"] .week').classList.add('open');
+
+  loadProgress();
+</script>
+</body>
+</html>
